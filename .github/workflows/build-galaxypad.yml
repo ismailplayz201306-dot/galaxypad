@@ -1,2 +1,34 @@
 name: Build GalaxyPad iOS IPA
-# (Full build workflow YAML script sourced from the official repository documentation)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout GalaxyPad
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: brew install cmake ninja
+
+      - name: Bootstrap GalaxyPad dependencies
+        run: bash scripts/bootstrap-dependencies.sh
+
+      - name: Build iOS core, engine, and app
+        env:
+          GALAXYPAD_IOS_SDK: iphoneos
+        run: |
+          bash scripts/build-ios-simulator-core.sh
+          bash scripts/build-ios-engine.sh
+          bash scripts/build-ios-simulator-app.sh
+
+      - name: Package unsigned IPA
+        run: bash scripts/package-padmint-ipa.sh GalaxyPad.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GalaxyPad-unsigned-ipa
+          path: GalaxyPad.ipa
